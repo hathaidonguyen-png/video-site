@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hồ sơ Tiểu đoàn 3 – Trung đoàn 246</title>
+
+<style>
+/* ======================= GIAO DIỆN QUÂN ĐỘI ========================== */
+body {
+    font-family: "Segoe UI", sans-serif;
+    background: #0b1d14;
+    color: #fff;
+    margin: 0;
+}
+header {
+    background: linear-gradient(90deg, #013220, #145a32);
+    padding: 16px;
+    text-align: center;
+    border-bottom: 3px solid #e1c16e;
+}
+header img {
+    width: 80px;
+    margin-bottom: 10px;
+}
+h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #f4e7c2;
+}
+
+/* ======================= KHUNG CHỨC NĂNG ============================= */
+.container {
+    width: 95%;
+    margin: 20px auto;
+    background: rgba(255,255,255,0.05);
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #2e8b57;
+}
+
+button {
+    background: #145a32;
+    border: 1px solid #e1c16e;
+    padding: 8px 16px;
+    margin-right: 5px;
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+}
+button:hover {
+    background: #1e7a42;
+}
+
+/* ======================= BẢNG DỮ LIỆU ================================ */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+th, td {
+    border: 1px solid #2e8b57;
+    padding: 10px;
+    text-align: left;
+}
+th {
+    background: #145a32;
+    color: #f4e7c2;
+}
+tr:nth-child(even) {
+    background: rgba(255,255,255,0.05);
+}
+
+/* ======================= FORM THÊM MỚI =============================== */
+#addForm {
+    display: none;
+    margin-top: 20px;
+    background: rgba(255,255,255,0.07);
+    padding: 15px;
+    border-radius: 8px;
+}
+input {
+    width: 98%;
+    padding: 8px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    border: 1px solid #aaa;
+}
+</style>
+
+</head>
+<body>
+
+<header>
+    <img src="logo.jpg">
+    <h1>HỒ SƠ TIỂU ĐOÀN 3 – TRUNG ĐOÀN 246</h1>
+</header>
+
+<div class="container">
+
+<h2>Quản lý hồ sơ</h2>
+
+<button onclick="toggleForm()">➕ Thêm hồ sơ</button>
+<button onclick="exportCSV()">📤 Xuất CSV</button>
+
+<input id="searchBox" type="text" placeholder="Tìm kiếm..." onkeyup="renderTable()">
+
+<!-- ======================= FORM NHẬP DỮ LIỆU ======================= -->
+<div id="addForm">
+    <h3>Thêm hồ sơ mới</h3>
+    <input id="name" placeholder="Họ và tên">
+    <input id="chucvu" placeholder="Chức vụ">
+    <input id="donvi" placeholder="Đơn vị">
+    <input id="ghichu" placeholder="Ghi chú">
+
+    <button onclick="addData()">Lưu</button>
+    <button onclick="toggleForm()">Đóng</button>
+</div>
+
+<!-- ======================= BẢNG HIỂN THỊ =========================== -->
+<table>
+    <thead>
+        <tr>
+            <th>STT</th>
+            <th>Họ tên</th>
+            <th>Chức vụ</th>
+            <th>Đơn vị</th>
+            <th>Ghi chú</th>
+            <th>Xóa</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+</table>
+
+</div>
+
+<script>
+/* ========================= DỮ LIỆU LOCALSTORAGE =========================== */
+let data = JSON.parse(localStorage.getItem("hoso_tieudoan")) || [];
+
+/* ========================= HIỂN THỊ BẢNG =========================== */
+function renderTable() {
+    let tbody = document.getElementById("tableBody");
+    let keyword = document.getElementById("searchBox").value.toLowerCase();
+    tbody.innerHTML = "";
+
+    data
+    .filter(item =>
+        item.name.toLowerCase().includes(keyword) ||
+        item.chucvu.toLowerCase().includes(keyword) ||
+        item.donvi.toLowerCase().includes(keyword)
+    )
+    .forEach((item, i) => {
+        tbody.innerHTML += `
+            <tr>
+                <td>${i+1}</td>
+                <td>${item.name}</td>
+                <td>${item.chucvu}</td>
+                <td>${item.donvi}</td>
+                <td>${item.ghichu}</td>
+                <td><button onclick="deleteItem(${i})">Xóa</button></td>
+            </tr>
+        `;
+    });
+}
+
+/* ========================= ĐÓNG/MỞ FORM =========================== */
+function toggleForm() {
+    let f = document.getElementById("addForm");
+    f.style.display = (f.style.display === "block") ? "none" : "block";
+}
+
+/* ========================= THÊM DỮ LIỆU =========================== */
+function addData() {
+    let item = {
+        name: document.getElementById("name").value,
+        chucvu: document.getElementById("chucvu").value,
+        donvi: document.getElementById("donvi").value,
+        ghichu: document.getElementById("ghichu").value
+    };
+
+    data.push(item);
+    localStorage.setItem("hoso_tieudoan", JSON.stringify(data));
+
+    renderTable();
+    toggleForm();
+}
+
+/* ========================= XÓA DỮ LIỆU =========================== */
+function deleteItem(i) {
+    if (confirm("Bạn có chắc muốn xóa?")) {
+        data.splice(i, 1);
+        localStorage.setItem("hoso_tieudoan", JSON.stringify(data));
+        renderTable();
+    }
+}
+
+/* ========================= XUẤT CSV =========================== */
+function exportCSV() {
+    let csv = "Họ tên,Chức vụ,Đơn vị,Ghi chú\n";
+    data.forEach(item => {
+        csv += `${item.name},${item.chucvu},${item.donvi},${item.ghichu}\n`;
+    });
+
+    let blob = new Blob([csv], { type: "text/csv" });
+    let url = URL.createObjectURL(blob);
+
+    let a = document.createElement("a");
+    a.href = url;
+    a.download = "hoso_tieudoan3.csv";
+    a.click();
+}
+
+renderTable();
+</script>
+
+</body>
+</html>
